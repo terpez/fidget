@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQUISHLAB — Fidget Toys That Slap</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFE000;
+    --orange: #FF5C00;
+    --pink: #FF2D87;
+    --blue: #00C2FF;
+    --green: #00E47C;
+    --purple: #9B5FFF;
+    --dark: #0D0D0D;
+    --white: #FFFDF5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--yellow);
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor.big { transform: translate(-50%, -50%) scale(3); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(13,13,13,0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid rgba(255,255,255,0.06);
+  }
+
+  .logo {
+    font-family: 'Boogaloo', cursive;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 var(--orange);
+  }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--white);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--yellow); }
+
+  .nav-cta {
+    background: var(--yellow);
+    color: var(--dark) !important;
+    padding: 10px 24px;
+    border-radius: 100px;
+    border: 3px solid var(--dark);
+    box-shadow: 4px 4px 0 var(--orange);
+    transition: transform 0.15s, box-shadow 0.15s !important;
+  }
+  .nav-cta:hover {
+    transform: translate(-2px,-2px);
+    box-shadow: 6px 6px 0 var(--orange) !important;
+    color: var(--dark) !important;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,92,0,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 30%, rgba(0,194,255,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 60% 80%, rgba(155,95,255,0.15) 0%, transparent 50%);
+  }
+
+  .floating-blobs { position: absolute; inset: 0; pointer-events: none; }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.6;
+    filter: blur(1px);
+    animation: float-blob linear infinite;
+  }
+
+  @keyframes float-blob {
+    0% { transform: translateY(0) rotate(0deg) scale(1); }
+    33% { transform: translateY(-20px) rotate(120deg) scale(1.05); }
+    66% { transform: translateY(10px) rotate(240deg) scale(0.95); }
+    100% { transform: translateY(0) rotate(360deg) scale(1); }
+  }
+
+  .eyebrow {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 16px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(4rem, 12vw, 9rem);
+    line-height: 0.95;
+    letter-spacing: -1px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .hero-title span.hl-y { color: var(--yellow); }
+  .hero-title span.hl-p { color: var(--pink); }
+  .hero-title span.hl-b { color: var(--blue); }
+
+  .hero-sub {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    color: rgba(255,253,245,0.65);
+    max-width: 540px;
+    margin: 24px auto 40px;
+    font-weight: 600;
+    line-height: 1.5;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-btns {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: var(--dark);
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    padding: 16px 40px;
+    border-radius: 100px;
+    text-decoration: none;
+    border: 3px solid var(--dark);
+    box-shadow: 6px 6px 0 var(--orange);
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: inline-block;
+  }
+  .btn-primary:hover { transform: translate(-3px,-3px); box-shadow: 9px 9px 0 var(--orange); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--white);
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    padding: 16px 40px;
+    border-radius: 100px;
+    text-decoration: none;
+    border: 3px solid rgba(255,255,255,0.3);
+    transition: border-color 0.2s, color 0.2s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--white); color: var(--yellow); }
+
+  .hero-scroll {
+    margin-top: 80px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+
+  .scroll-line {
+    width: 2px; height: 48px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+    animation: scrollLine 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollLine { 0%,100%{transform:scaleY(1);opacity:1} 50%{transform:scaleY(0.5);opacity:0.3} }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden;
+    background: var(--yellow);
+    padding: 14px 0;
+    border-top: 3px solid var(--dark);
+    border-bottom: 3px solid var(--dark);
+  }
+
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 18s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    color: var(--dark);
+    padding: 0 40px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .marquee-item .dot { color: var(--orange); margin-right: 40px; }
+
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* PRODUCTS */
+  .products {
+    padding: 120px 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1;
+    margin-bottom: 64px;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+  }
+
+  .product-card {
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    border: 3px solid rgba(255,255,255,0.08);
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s;
+    background: rgba(255,255,255,0.04);
+    cursor: none;
+  }
+  .product-card:hover { transform: translateY(-10px) rotate(-1deg); box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+
+  .product-thumb {
+    height: 240px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-1 .product-thumb { background: linear-gradient(135deg, #FF2D87, #FF5C00); }
+  .card-2 .product-thumb { background: linear-gradient(135deg, #9B5FFF, #00C2FF); }
+  .card-3 .product-thumb { background: linear-gradient(135deg, #FFE000, #00E47C); }
+  .card-4 .product-thumb { background: linear-gradient(135deg, #00C2FF, #9B5FFF); }
+  .card-5 .product-thumb { background: linear-gradient(135deg, #00E47C, #FFE000); }
+  .card-6 .product-thumb { background: linear-gradient(135deg, #FF5C00, #FF2D87); }
+
+  .emoji-float {
+    animation: emojiFloat 3s ease-in-out infinite;
+    display: block;
+  }
+  @keyframes emojiFloat {
+    0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}
+    50%{transform:translateY(-15px) rotate(5deg) scale(1.05)}
+  }
+
+  .badge {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--dark);
+    color: var(--yellow);
+    font-family: 'Boogaloo', cursive;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 2px solid var(--yellow);
+  }
+
+  .product-info { padding: 24px; }
+  .product-name {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .product-desc {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+  .product-footer {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .price {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.8rem;
+    color: var(--yellow);
+  }
+
+  .add-btn {
+    background: var(--white);
+    color: var(--dark);
+    font-family: 'Boogaloo', cursive;
+    font-size: 1rem;
+    padding: 10px 22px;
+    border-radius: 100px;
+    border: none;
+    cursor: none;
+    letter-spacing: 1px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .add-btn:hover { background: var(--yellow); transform: scale(1.05); }
+
+  /* VIBE SECTION */
+  .vibe {
+    padding: 120px 48px;
+    background: linear-gradient(135deg, rgba(155,95,255,0.12), rgba(0,194,255,0.08));
+    border-top: 2px solid rgba(255,255,255,0.06);
+    border-bottom: 2px solid rgba(255,255,255,0.06);
+  }
+
+  .vibe-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .vibe-text .section-label { color: var(--blue); }
+  .vibe-text .section-title { margin-bottom: 24px; }
+  .vibe-text p {
+    color: rgba(255,255,255,0.6);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 28px 24px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .stat-box:hover { background: rgba(255,255,255,0.08); border-color: var(--yellow); }
+
+  .stat-num {
+    font-family: 'Boogaloo', cursive;
+    font-size: 2.8rem;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-desc { font-size: 0.85rem; color: rgba(255,255,255,0.45); font-weight: 700; letter-spacing: 1px; }
+
+  .spin-container {
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    height: 460px;
+  }
+
+  .big-spinner {
+    font-size: 10rem;
+    animation: spin 4s linear infinite;
+    display: block;
+    filter: drop-shadow(0 0 40px rgba(255,92,0,0.4));
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .orbit-dot {
+    position: absolute;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    animation: orbit linear infinite;
+  }
+  @keyframes orbit {
+    from { transform: rotate(var(--start)) translateX(160px) rotate(calc(-1 * var(--start))); }
+    to { transform: rotate(calc(var(--start) + 360deg)) translateX(160px) rotate(calc(-1 * (var(--start) + 360deg))); }
+  }
+
+  /* FEATURES */
+  .features {
+    padding: 120px 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .features-header { text-align: center; margin-bottom: 80px; }
+  .features-header .section-label { color: var(--green); }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .feature-card {
+    background: rgba(255,255,255,0.03);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 40px 32px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .feature-card:hover { transform: translateY(-6px); border-color: var(--purple); }
+
+  .feat-icon {
+    font-size: 2.8rem;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .feat-title {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .feat-desc {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  /* CTA */
+  .cta-section {
+    padding: 120px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-blob {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255,224,0,0.12) 0%, transparent 70%);
+  }
+
+  .cta-section .section-label { color: var(--yellow); }
+  .cta-title {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 1;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .cta-sub {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.5);
+    max-width: 480px;
+    margin: 0 auto 40px;
+    font-weight: 600;
+    line-height: 1.6;
+    position: relative;
+  }
+
+  .email-row {
+    display: flex; gap: 12px; justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .email-input {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 100px;
+    padding: 16px 28px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--white);
+    outline: none;
+    width: 300px;
+    transition: border-color 0.2s;
+  }
+  .email-input::placeholder { color: rgba(255,255,255,0.35); }
+  .email-input:focus { border-color: var(--yellow); }
+
+  /* FOOTER */
+  footer {
+    padding: 60px 48px 40px;
+    border-top: 2px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  footer .logo { font-size: 1.5rem; }
+
+  .footer-links { display: flex; gap: 28px; }
+  .footer-links a {
+    color: rgba(255,255,255,0.4);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--yellow); }
+
+  .footer-copy {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.2);
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .products, .vibe, .features, .cta-section, .features { padding: 80px 24px; }
+    .vibe-inner { grid-template-columns: 1fr; gap: 40px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .spin-container { height: 280px; }
+    .big-spinner { font-size: 6rem; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">SQUISHLAB</div>
+  <ul class="nav-links">
+    <li><a href="#products">Shop</a></li>
+    <li><a href="#vibe">About</a></li>
+    <li><a href="#features">Why Us</a></li>
+    <li><a href="#cta" class="nav-cta">Get 20% Off</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="floating-blobs">
+    <div class="blob" style="width:80px;height:80px;background:var(--pink);top:15%;left:8%;animation-duration:6s;animation-delay:-1s;">🟣</div>
+    <div class="blob" style="width:60px;height:60px;background:var(--blue);top:65%;left:90%;animation-duration:8s;animation-delay:-3s;font-size:2.5rem;">⬛</div>
+    <div class="blob" style="width:90px;height:90px;background:var(--green);top:80%;left:12%;animation-duration:7s;animation-delay:-2s;font-size:3rem;">🟢</div>
+    <div class="blob" style="width:50px;height:50px;background:var(--yellow);top:25%;left:85%;animation-duration:9s;animation-delay:-4s;font-size:2rem;">🟡</div>
+  </div>
+
+  <div class="eyebrow">✦ The Ultimate Fidget Experience ✦</div>
+
+  <h1 class="hero-title">
+    STOP<br>
+    <span class="hl-y">DOOM</span><br>
+    <span class="hl-p">SCROLL</span><br>
+    <span class="hl-b">ING.</span>
+  </h1>
+
+  <p class="hero-sub">
+    Fidget toys so satisfying your hands will thank you. Your brain will chill out. Your coworkers might hate you tho.
+  </p>
+
+  <div class="hero-btns">
+    <a href="#products" class="btn-primary">🛒 Shop Now</a>
+    <a href="#vibe" class="btn-ghost">Our Story →</a>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Squishy Cubes <span class="dot">●</span></span>
+    <span class="marquee-item">Pop Fidgets <span class="dot">●</span></span>
+    <span class="marquee-item">Infinity Cubes <span class="dot">●</span></span>
+    <span class="marquee-item">Mesh Marbles <span class="dot">●</span></span>
+    <span class="marquee-item">Flippy Chains <span class="dot">●</span></span>
+    <span class="marquee-item">Sensory Rings <span class="dot">●</span></span>
+    <span class="marquee-item">Stress Balls <span class="dot">●</span></span>
+    <span class="marquee-item">Squishy Cubes <span class="dot">●</span></span>
+    <span class="marquee-item">Pop Fidgets <span class="dot">●</span></span>
+    <span class="marquee-item">Infinity Cubes <span class="dot">●</span></span>
+    <span class="marquee-item">Mesh Marbles <span class="dot">●</span></span>
+    <span class="marquee-item">Flippy Chains <span class="dot">●</span></span>
+    <span class="marquee-item">Sensory Rings <span class="dot">●</span></span>
+    <span class="marquee-item">Stress Balls <span class="dot">●</span></span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products" id="products">
+  <div class="section-label">✦ Fan Favorites</div>
+  <h2 class="section-title">The <span style="color:var(--pink)">Hits</span> 🔥</h2>
+
+  <div class="product-grid">
+    <div class="product-card card-1">
+      <div class="product-thumb">
+        <span class="emoji-float" style="animation-delay:0s">🧊</span>
+        <div class="badge">🔥 BESTSELLER</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">The Chaos Cube</div>
+        <div class="product-desc">6 sides of pure fidget bliss. Click, spin, glide, slide. Never the same twice.</div>
+        <div class="product-footer">
+          <span class="price">$14.99</span>
+          <button class="add-btn">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card card-2">
+      <div class="product-thumb">
+        <span class="emoji-float" style="animation-delay:-1s">🫧</span>
+        <div class="badge">✨ NEW</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Bubble Matrix Pro</div>
+        <div class="product-desc">Silicone pop perfection. 48 bubbles of serotonin waiting for your fingers.</div>
+        <div class="product-footer">
+          <span class="price">$9.99</span>
+          <button class="add-btn">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card card-3">
+      <div class="product-thumb">
+        <span class="emoji-float" style="animation-delay:-2s">🌀</span>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Infinity Vortex</div>
+        <div class="product-desc">Flip it forever. Fold it back. It never ends and your anxiety fades out.</div>
+        <div class="product-footer">
+          <span class="price">$19.99</span>
+          <button class="add-btn">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card card-4">
+      <div class="product-thumb">
+        <span class="emoji-float" style="animation-delay:-0.5s">🔮</span>
+        <div class="badge">💜 LIMITED</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Mesh Marble XL</div>
+        <div class="product-desc">Squeeze it through the mesh. Satisfying every single time. We promise.</div>
+        <div class="product-footer">
+          <span class="price">$7.99</span>
+          <button class="add-btn">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card card-5">
+      <div class="product-thumb">
+        <span class="emoji-float" style="animation-delay:-1.5s">🌿</span>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Zen Ring Set</div>
+        <div class="product-desc">5 textured rings. Spin 'em, stack 'em, click 'em together. Pure sensory joy.</div>
+        <div class="product-footer">
+          <span class="price">$12.99</span>
+          <button class="add-btn">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card card-6">
+      <div class="product-thumb">
+        <span class="emoji-float" style="animation-delay:-2.5s">⚡</span>
+        <div class="badge">🎁 BUNDLE</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">The Full Squish Pack</div>
+        <div class="product-desc">All 5 bestsellers in one box. The ultimate fidget starter kit. Gifting goals.</div>
+        <div class="product-footer">
+          <span class="price">$49.99</span>
+          <button class="add-btn">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIBE SECTION -->
+<section class="vibe" id="vibe">
+  <div class="vibe-inner">
+    <div class="vibe-text">
+      <div class="section-label">✦ Our Story</div>
+      <h2 class="section-title">Made for <span style="color:var(--blue)">the fidgeters</span>, by the fidgeters.</h2>
+      <p>SQUISHLAB started in 2021 when our founder couldn't stop clicking a pen during a 3-hour Zoom call. Someone on the call said "dude just get a fidget toy." So we did. Then we made better ones.</p>
+      <p>Our toys are designed with neurodivergent folks in mind — ADHD, anxiety, sensory processing, you name it. But honestly? Everyone deserves something satisfying to fidget with.</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--yellow)">500K+</div>
+          <div class="stat-desc">Happy fidgeters</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--pink)">4.9★</div>
+          <div class="stat-desc">Average rating</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--blue)">30+</div>
+          <div class="stat-desc">Unique designs</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--green)">0%</div>
+          <div class="stat-desc">Chill lost 😤</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spin-container">
+      <span class="big-spinner">🌀</span>
+      <div class="orbit-dot" style="--start:0deg;background:var(--pink);width:24px;height:24px;animation-duration:3s;"></div>
+      <div class="orbit-dot" style="--start:120deg;background:var(--yellow);width:18px;height:18px;animation-duration:3s;"></div>
+      <div class="orbit-dot" style="--start:240deg;background:var(--blue);width:14px;height:14px;animation-duration:3s;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-header">
+    <div class="section-label">✦ Why SQUISHLAB</div>
+    <h2 class="section-title">We go <span style="color:var(--green)">harder</span> than the rest</h2>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feat-icon">🌱</span>
+      <div class="feat-title">Eco Materials</div>
+      <div class="feat-desc">BPA-free silicone, recycled plastics, and sustainable packaging. We don't trash the planet for your chill.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feat-icon">🧠</span>
+      <div class="feat-title">Sensory Tested</div>
+      <div class="feat-desc">Every product is tested by real people with ADHD, autism, and anxiety. If it doesn't pass the vibe check, it doesn't ship.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feat-icon">⚡</span>
+      <div class="feat-title">Ships Same Day</div>
+      <div class="feat-desc">Order before 3PM and it's out the door today. Because when you need to fidget, you need to fidget NOW.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feat-icon">💸</span>
+      <div class="feat-title">No Cap Pricing</div>
+      <div class="feat-desc">Under $25 for most toys. We're not here to price gouge your dopamine. Fidgeting is for everyone.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feat-icon">🔁</span>
+      <div class="feat-title">Lifetime Swap</div>
+      <div class="feat-desc">Not feeling it? Swap for free, no questions asked. We want you to find your perfect fidget match.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feat-icon">🎨</span>
+      <div class="feat-title">Custom Orders</div>
+      <div class="feat-desc">Custom colors, logos, bulk orders for offices and schools. Hit us up — we make it happen.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-blob"></div>
+  <div class="section-label">✦ Join The Lab</div>
+  <h2 class="cta-title">Get <span style="color:var(--yellow)">20% Off</span><br>Your First Drop</h2>
+  <p class="cta-sub">Sign up and we'll send you a code instantly. No spam, no nonsense, just pure fidget deals.</p>
+  <div class="email-row">
+    <input class="email-input" type="email" placeholder="your@email.com">
+    <a href="#" class="btn-primary" style="font-size:1.1rem;padding:16px 32px;">Let's Go 🚀</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">SQUISHLAB</div>
+  <div class="footer-links">
+    <a href="#">Shop</a>
+    <a href="#">About</a>
+    <a href="#">Reviews</a>
+    <a href="#">TikTok</a>
+    <a href="#">Contact</a>
+  </div>
+  <div class="footer-copy">© 2025 SQUISHLAB. All rights squished.</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .product-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  });
+
+  // Add to cart pop
+  document.querySelectorAll('.add-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const original = this.textContent;
+      this.textContent = '✓ Added!';
+      this.style.background = '#00E47C';
+      setTimeout(() => {
+        this.textContent = original;
+        this.style.background = '';
+      }, 1200);
+    });
+  });
+</script>
+</body>
+</html>
